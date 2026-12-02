@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>🏖️ Rateio Praia Grande • App (Nov/26)</title>
+  <meta name="description" content="Prestação de contas da viagem a Praia Grande, com despesas, cotas e parcelas.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="rateio.js"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Google Fonts: Fraunces & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #fff8e9;
+      --surface: #ffffff;
+      --surface-2: #eaf7f3;
+      --surface-3: #fff0d9;
+      --ink: #173f3a;
+      --muted: #5e766f;
+      --line: #e5dcc5;
+      --sea: #0f766e;
+      --sea-2: #0ea5a0;
+      --sand: #f2c94c;
+      --sand-warm: #f2a93b;
+      --coral: #f26d5b;
+      --green: #15803d;
+      --green-bg: #e7f7ec;
+      --red: #be123c;
+      --red-bg: #fdecec;
+      --nav-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d2220;
+        --surface: #14302d;
+        --surface-2: #173d39;
+        --surface-3: #3a2d17;
+        --ink: #f4f0dd;
+        --muted: #b8ccc6;
+        --line: #2d4d49;
+        --sea: #4fd0c5;
+        --sea-2: #72ddd3;
+        --sand: #f2c94c;
+        --sand-warm: #f2a93b;
+        --coral: #ff8a76;
+        --green: #7ee2a0;
+        --green-bg: #173f2a;
+        --red: #ff9aa8;
+        --red-bg: #47202a;
+        --nav-bg: rgba(20, 48, 45, 0.90);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .font-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* Prevent line breaks on monetary values and align digits cleanly */
+    .money {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Container Frame (Mobile-first App, Desktop Dashboard) */
+    .app-shell {
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100dvh;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding-bottom: 3rem;
+      }
+      .view-panel.hidden {
+        display: block;
+      }
+    }
+
+    /* Hide scrollbars on horizontal pill strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tactile tap feedback */
+    .tap-scale {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+
+    /* Bottom Navigation Glassmorphism */
+    .bottom-nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Sticky Top Nav on Desktop */
+    .desktop-nav {
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Smooth tab fade-in */
+    .view-panel {
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Hybrid Responsive Frame: Mobile App (<768px) -> Desktop Dashboard (>=768px) -->
+  <div class="app-shell mx-auto w-full relative overflow-x-clip">
+
+    <!-- =================================================================== -->
+    <!-- APP & HERO HEADER (SOLAR / PRAIANO GRADIENT)                        -->
+    <!-- =================================================================== -->
+    <header class="relative overflow-hidden text-white" style="background: linear-gradient(135deg, #0f766e 0%, #0ea5a0 54%, #f2a93b 132%); padding-top: env(safe-area-inset-top);">
+      <!-- Visual Status Bar (Mobile App feel only) -->
+      <div class="md:hidden px-5 pt-2.5 pb-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide text-white/85">
+        <span class="flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#f2c94c] animate-pulse"></span>
+          <span>Rateio Oficial</span>
+        </span>
+        <div class="flex items-center gap-2">
+          <span>Nov/26</span>
+          <i class="fa-solid fa-wifi text-[10px]"></i>
+          <i class="fa-solid fa-battery-full text-[11px]"></i>
+        </div>
+      </div>
+
+      <!-- Main Header Content -->
+      <div class="mx-auto max-w-6xl px-5 md:px-8 pt-2 md:pt-9 pb-6 md:pb-10 relative z-10">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div class="max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="rounded-full bg-white/20 backdrop-blur-sm px-3 py-1 text-[11px] md:text-xs font-extrabold tracking-wide">
+                🌊 PRAIA GRANDE • NOV/26
+              </span>
+              <span class="rounded-full bg-white/20 backdrop-blur-sm px-3 py-1 text-[11px] md:text-xs font-extrabold tracking-wide">
+                10 PESSOAS • 7 GRUPOS
+              </span>
+              <span class="hidden md:inline-flex items-center gap-1.5 rounded-full bg-[#173f3a]/70 backdrop-blur-sm px-3 py-1 text-xs font-extrabold text-[#f2c94c]">
+                <i class="fa-solid fa-circle-check"></i> Fechamento Exato R$ 0,00
+              </span>
+            </div>
+
+            <h1 class="font-display text-[1.75rem] md:text-[2.85rem] lg:text-[3.35rem] leading-[1.04] font-black tracking-tight text-white">
+              🏖️ Rateio de Despesas — Viagem Praia Grande
+            </h1>
+            <p class="mt-2 md:mt-3 text-xs md:text-base font-semibold text-teal-50/95">
+              Atualizado • Prestação de contas completa, cotas por participante e parcelas 3x • Total Mês 1: <strong class="text-white">R$ 3.334,90</strong>
+            </p>
+
+            <!-- Desktop Quick Action Buttons -->
+            <div class="hidden md:flex flex-wrap items-center gap-2.5 mt-5">
+              <button onclick="scrollToSection('sec-fechamento')" class="tap-scale rounded-full bg-white px-4 py-2.5 text-xs lg:text-sm font-extrabold text-teal-950 shadow-sm hover:bg-teal-50 inline-flex items-center gap-2">
+                <i class="fa-solid fa-scale-balanced text-teal-700"></i>
+                <span>Ir para o acerto</span>
+              </button>
+              <button onclick="scrollToSection('sec-despesas')" class="tap-scale rounded-full border border-white/50 bg-white/10 backdrop-blur-sm px-4 py-2.5 text-xs lg:text-sm font-extrabold text-white hover:bg-white/20 inline-flex items-center gap-2">
+                <i class="fa-solid fa-table-list"></i>
+                <span>Ver planilha completa</span>
+              </button>
+              <button onclick="copyFullSummary()" class="tap-scale rounded-full bg-[#173f3a] px-4 py-2.5 text-xs lg:text-sm font-extrabold text-white shadow-sm hover:bg-[#102d29] inline-flex items-center gap-2">
+                <i class="fa-brands fa-whatsapp text-[#f2c94c]"></i>
+                <span>Copiar resumo do acerto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Quick KPI Pills -->
+          <div class="grid grid-cols-3 gap-2 md:gap-3 lg:w-[445px] shrink-0">
+            <div class="rounded-2xl bg-white/15 backdrop-blur-sm px-2.5 sm:px-3 py-2.5 md:p-4 border border-white/15">
+              <div class="text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider text-teal-100 whitespace-nowrap">Total Mês 1</div>
+              <div class="money font-display text-[13px] sm:text-base md:text-xl font-black leading-tight mt-0.5 md:mt-1">R$ 3.334,90</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 backdrop-blur-sm px-2.5 sm:px-3 py-2.5 md:p-4 border border-white/15">
+              <div class="text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider text-teal-100 whitespace-nowrap">Lançamentos</div>
+              <div class="money font-display text-[13px] sm:text-base md:text-xl font-black leading-tight mt-0.5 md:mt-1">30 itens</div>
+            </div>
+            <div class="rounded-2xl bg-white/15 backdrop-blur-sm px-2.5 sm:px-3 py-2.5 md:p-4 border border-white/15">
+              <div class="text-[10px] md:text-[11px] font-extrabold uppercase tracking-wider text-teal-100 whitespace-nowrap">Fechamento</div>
+              <div class="money font-display text-[13px] sm:text-base md:text-xl font-black leading-tight mt-0.5 md:mt-1">R$ 0,00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sunny Sand Strip -->
+      <div class="h-2.5 md:h-3 w-full bg-[#f2c94c]"></div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- DESKTOP STICKY SUB-NAVIGATION (>= 768px)                            -->
+    <!-- =================================================================== -->
+    <nav class="hidden md:block desktop-nav sticky top-0 z-30">
+      <div class="mx-auto max-w-6xl px-8 h-14 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-1 lg:gap-2">
+          <button onclick="scrollToSection('sec-meu-resumo')" class="tap-scale px-3.5 py-1.5 rounded-full text-xs lg:text-sm font-extrabold text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--sea)] transition">
+            👤 Meu Resumo
+          </button>
+          <button onclick="scrollToSection('sec-fechamento')" class="tap-scale px-3.5 py-1.5 rounded-full text-xs lg:text-sm font-extrabold text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--sea)] transition">
+            ⚖️ Fechamento &amp; Categorias
+          </button>
+          <button onclick="scrollToSection('sec-regras')" class="tap-scale px-3.5 py-1.5 rounded-full text-xs lg:text-sm font-extrabold text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--sea)] transition">
+            📋 Participantes &amp; Regras
+          </button>
+          <button onclick="scrollToSection('sec-despesas')" class="tap-scale px-3.5 py-1.5 rounded-full text-xs lg:text-sm font-extrabold text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--sea)] transition">
+            📊 Planilha (30 itens)
+          </button>
+          <button onclick="scrollToSection('sec-parcelas')" class="tap-scale px-3.5 py-1.5 rounded-full text-xs lg:text-sm font-extrabold text-[var(--ink)] hover:bg-[var(--surface-2)] hover:text-[var(--sea)] transition">
+            📅 Parcelas (3x)
+          </button>
+        </div>
+
+        <button onclick="copyFullSummary()" class="tap-scale rounded-full bg-[var(--surface-2)] text-[var(--sea)] border border-[var(--line)] px-3.5 py-1.5 text-xs font-extrabold inline-flex items-center gap-1.5 hover:brightness-95">
+          <i class="fa-regular fa-copy"></i>
+          <span>Copiar Acerto</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- MAIN CONTENT (MOBILE TABS <768px | DESKTOP FULL DASHBOARD >=768px)  -->
+    <!-- =================================================================== -->
+    <main class="mx-auto max-w-6xl px-4 md:px-8 pt-5 md:pt-8 pb-6 space-y-6 md:space-y-12">
+
+      <!-- ================================================================= -->
+      <!-- BLOCO 1: RESUMO / ACERTO + CATEGORIAS (LADO A LADO NO DESKTOP)    -->
+      <!-- ================================================================= -->
+      <div class="space-y-6 md:space-y-10">
+
+        <!-- SELETOR DE PARTICIPANTE GLOBAL ("QUEM É VOCÊ?") -->
+        <section id="sec-meu-resumo" data-mobile-tab="resumo" class="view-panel space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 px-0.5">
+            <div>
+              <span class="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--sea)]">
+                <i class="fa-solid fa-user-check mr-1"></i> Consulta Individual Rápida
+              </span>
+              <h2 class="hidden md:block font-display text-2xl font-black leading-tight mt-0.5">Meu Resumo no Rateio</h2>
+            </div>
+            <div id="userSelectorStrip" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Highlighted Personal / Selected Group Card (Adapts to horizontal grid on desktop) -->
+          <div id="selectedGroupCard" class="rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] p-5 md:p-6 shadow-sm">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- GRID DE 2 COLUNAS NO DESKTOP: FECHAMENTO MÊS 1 (ESQ) + CATEGORIAS (DIR) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+          <!-- COLUNA ESQUERDA (7 cols): FECHAMENTO MÊS 1 -->
+          <section id="sec-fechamento" data-mobile-tab="resumo" class="view-panel lg:col-span-7 space-y-3">
+            <div class="flex items-end justify-between px-0.5">
+              <div>
+                <p class="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--sea)]">DEZEMBRO / 2026 • PARC. 1/3</p>
+                <p class="font-display text-xl md:text-2xl font-black leading-tight">Fechamento Mês 1</p>
+              </div>
+              <span class="rounded-full px-3 py-1 text-[11px] font-extrabold whitespace-nowrap shrink-0" style="background: var(--green-bg); color: var(--green);">
+                Exato • R$ 0,00
+              </span>
+            </div>
+
+            <!-- Mobile: Cards Táteis | Desktop: Tabela Limpa & Interativa -->
+            <div id="closingCardsList" class="md:hidden space-y-2.5">
+              <!-- Populated via JS -->
+            </div>
+
+            <!-- Desktop Table for Fechamento Mês 1 -->
+            <div class="hidden md:block rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto rounded-2xl border border-[var(--line)]">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-[var(--surface-2)] text-xs font-extrabold uppercase tracking-wider text-[var(--ink)]">
+                    <tr>
+                      <th class="px-4 py-3.5 whitespace-nowrap">Grupo / Participante</th>
+                      <th class="px-4 py-3.5 text-right whitespace-nowrap">Devido</th>
+                      <th class="px-4 py-3.5 text-right whitespace-nowrap">Já Pago</th>
+                      <th class="px-4 py-3.5 text-right whitespace-nowrap">Saldo Mês 1</th>
+                      <th class="px-4 py-3.5 text-center whitespace-nowrap">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="desktopClosingTableBody" class="divide-y divide-[var(--line)]">
+                    <!-- Populated via JS -->
+                  </tbody>
+                  <tfoot>
+                    <tr class="border-t-2 border-[var(--ink)] bg-[var(--surface-2)] font-black text-sm">
+                      <td class="px-4 py-3.5 whitespace-nowrap">TOTAIS GERAIS</td>
+                      <td class="px-4 py-3.5 text-right money">R$ 3.334,90</td>
+                      <td class="px-4 py-3.5 text-right money">R$ 3.334,90</td>
+                      <td class="px-4 py-3.5 text-right money text-[var(--sea)]">R$ 0,00</td>
+                      <td class="px-4 py-3.5 text-center text-xs whitespace-nowrap">Fechamento Exato</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <div class="mt-3.5 flex items-center justify-between px-1 text-xs text-[var(--muted)]">
+                <span>Clique em qualquer linha para destacar no card "Meu Resumo".</span>
+                <button onclick="copyFullSummary()" class="font-extrabold text-[var(--sea)] hover:underline inline-flex items-center gap-1.5">
+                  <i class="fa-regular fa-copy"></i> Copiar resumo do acerto
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Totals Summary Footer Card -->
+            <div class="md:hidden mt-3 rounded-2xl bg-[#173f3a] text-white px-4 py-3.5 flex items-center justify-between gap-2 shadow-sm">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-teal-200">Totais Mês 1</div>
+                <div class="text-[11px] sm:text-xs text-teal-100 mt-0.5 whitespace-nowrap">Devido R$ 3.334,90 = Pago R$ 3.334,90</div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="money font-display text-base sm:text-lg font-black text-[#f2c94c]">R$ 0,00</span>
+                <div class="text-[10px] font-extrabold uppercase tracking-wide text-teal-200 whitespace-nowrap">Fechamento Exato</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- COLUNA DIREITA (5 cols): RESUMO POR CATEGORIA (Visível na Aba Categorias no Mobile, e sempre visível no Desktop) -->
+          <section id="sec-categorias" data-mobile-tab="categorias" class="view-panel hidden md:block lg:col-span-5 space-y-4">
+            <div>
+              <p class="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--sea)]">ANÁLISE DO MÊS 1</p>
+              <h2 class="font-display text-2xl font-black leading-tight">Gastos por Categoria</h2>
+              <p class="text-xs text-[var(--muted)] mt-0.5">Distribuição percentual dos R$ 3.334,90 lançados.</p>
+            </div>
+
+            <!-- Donut Chart Card (Mobile only or compact header on desktop) -->
+            <div class="md:hidden rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
+              <div class="relative h-56 w-full flex items-center justify-center">
+                <div id="categoriesDonutChart" class="h-52 w-52 rounded-full" aria-hidden="true"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <div class="absolute h-36 w-36 rounded-full bg-[var(--surface)]"></div>
+                  <span class="relative text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted)]">Total Mês 1</span>
+                  <span class="relative font-display text-lg font-black text-[var(--ink)]">R$ 3.334,90</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 9 Categories Progress List -->
+            <div class="rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm space-y-3.5">
+              <div id="categoriesProgressList" class="space-y-3.5">
+                <!-- Populated via JS -->
+              </div>
+
+              <div class="pt-3 border-t border-[var(--line)] flex items-center justify-between gap-2">
+                <span class="font-extrabold text-sm whitespace-nowrap">Total Geral</span>
+                <span class="money font-display text-base sm:text-lg font-black text-[var(--sea)]">R$ 3.334,90 • 100%</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- BLOCO 2: PARTICIPANTES & REGRAS DE COTAS                          -->
+      <!-- (Accordion no Mobile | Grid 4 Colunas + Box Regras no Desktop)    -->
+      <!-- ================================================================= -->
+      <section id="sec-regras" data-mobile-tab="resumo" class="view-panel space-y-5">
+
+        <!-- MOBILE: Collapsible Regras & Exceções Accordion -->
+        <div class="md:hidden rounded-[1.75rem] border-2 border-dashed border-[#f2a93b] bg-[var(--surface-3)] overflow-hidden">
+          <button onclick="toggleRulesAccordion()" aria-expanded="false" aria-controls="rulesAccordionBody" class="w-full px-5 py-4 flex items-center justify-between text-left tap-scale">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#f2a93b]/25 flex items-center justify-center text-amber-700 dark:text-amber-300">
+                <i class="fa-solid fa-sparkles"></i>
+              </span>
+              <div>
+                <h3 class="font-display text-base font-black leading-tight">Regras, Cotas &amp; Exceções</h3>
+                <p class="text-xs text-[var(--muted)] font-semibold">Toque para ver critérios do rateio</p>
+              </div>
+            </div>
+            <i id="rulesChevron" class="fa-solid fa-chevron-down text-sm text-[var(--muted)] transition-transform duration-200"></i>
+          </button>
+
+          <div id="rulesAccordionBody" class="hidden px-5 pb-5 pt-1 border-t border-[#f2a93b]/30 space-y-3.5 text-xs leading-relaxed">
+            <div class="p-3 rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)]">
+              <p class="font-extrabold text-[var(--sea)] mb-1">👥 Composição (10 pessoas / 7 grupos)</p>
+              <ul class="space-y-1 text-xs text-[var(--ink)]">
+                <li>• <strong>Lucas &amp; Giovana (2 cotas):</strong> Pago R$ 2.719,20 (Nubank Giovana)</li>
+                <li>• <strong>Júlia &amp; Eduardo (2 cotas):</strong> Pago R$ 29,27 (Júlia)</li>
+                <li>• <strong>Mônica &amp; Helen (2 cotas):</strong> Pago R$ 550,51 (Mônica)</li>
+                <li>• <strong>Rita, Ana Júlia e Antonieta:</strong> 1 cota cada (R$ 0,00 pago)</li>
+                <li>• <strong>Ananda (cota variável):</strong> Chegada dia 28 manhã • Pago R$ 35,92</li>
+              </ul>
+            </div>
+
+            <ul class="space-y-2.5 text-xs">
+              <li class="p-3 rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)]">
+                <strong>🚗 Item 01 — Aluguel Localiza (R$ 227,77/mês em 3x):</strong> Mônica &amp; Helen isentas (0), Ananda meia cota (0,5), demais cota inteira (1,0) — Total <strong>7,5 cotas</strong> (<strong>R$ 30,37</strong>/cota inteira | <strong>R$ 15,18</strong> Ananda).
+              </li>
+              <li class="p-3 rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)]">
+                <strong>🍩 Item 20 — Krispy Kreme (R$ 139,40 à vista):</strong> Ananda e Antonieta isentas — Total <strong>8,0 cotas</strong> (<strong>R$ 17,43</strong>/cota).
+              </li>
+              <li class="p-3 rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)]">
+                <strong>🛣️ Item 22 — Pedágio Carro Alugado / Localizabrrac (R$ 110,77/mês em 3x):</strong> dividido entre todos, Ananda meia cota (0,5) — Total <strong>9,5 cotas</strong> (<strong>R$ 11,66</strong>/cota inteira | <strong>R$ 5,83</strong> Ananda).
+              </li>
+              <li class="p-3 rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)]">
+                <strong>⏳ Meia cota (0,5) para Ananda (chegada dia 28 manhã):</strong> Mercado, Combustível, Alimentação (exceto Krispy Kreme) e Pedágio — Total <strong>9,5 cotas</strong> por item.
+              </li>
+              <li class="p-3 rounded-2xl bg-[var(--surface)]/80 border border-[var(--line)]">
+                <strong>⚖️ Demais categorias (Lazer, Casa/Utilidades, Transporte/App, Diversos):</strong> divisão igualitária — <strong>10,0 cotas</strong>.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- DESKTOP: Grid Completo de Participantes (4 Colunas) + Box Tracejado de Regras -->
+        <div class="hidden md:block space-y-5">
+          <div class="flex items-end justify-between">
+            <div>
+              <p class="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--sea)]">MEMÓRIA DO RATEIO</p>
+              <h2 class="font-display text-2xl lg:text-3xl font-black leading-tight">Participantes, Cotas &amp; Regras</h2>
+            </div>
+            <span class="text-xs font-bold text-[var(--muted)]">10 participantes distribuídos em 7 grupos de acerto</span>
+          </div>
+
+          <div id="desktopParticipantsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Populated via JS (7 group cards + 1 "Como funciona?" card) -->
+          </div>
+
+          <!-- Box Tracejado de Exceções e Ajustes -->
+          <div class="rounded-[1.75rem] border-2 border-dashed border-[#f2a93b] bg-[var(--surface-3)] p-6">
+            <div class="flex items-center gap-2.5 mb-4">
+              <span class="w-9 h-9 rounded-full bg-[#f2a93b]/25 flex items-center justify-center text-amber-700 dark:text-amber-300">
+                <i class="fa-solid fa-sparkles"></i>
+              </span>
+              <h3 class="font-display text-xl font-black">Exceções e Ajustes Aplicados</h3>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 text-sm leading-relaxed">
+              <div class="p-3.5 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]">
+                <strong>🚗 Item 01 — Aluguel Localiza (R$ 227,77/mês em 3x):</strong> Mônica &amp; Helen isentas (0), Ananda meia cota (0,5), demais cota inteira (1,0) — Total <strong>7,5 cotas</strong> (<strong>R$ 30,37</strong>/cota inteira | <strong>R$ 15,18</strong> Ananda).
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]">
+                <strong>🍩 Item 20 — Krispy Kreme (R$ 139,40 à vista):</strong> Ananda e Antonieta isentas — Total <strong>8,0 cotas</strong> (<strong>R$ 17,43</strong>/cota).
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]">
+                <strong>🛣️ Item 22 — Pedágio Carro Alugado / Localizabrrac (R$ 110,77/mês em 3x):</strong> dividido entre todos, Ananda meia cota (0,5) — Total <strong>9,5 cotas</strong> (<strong>R$ 11,66</strong>/cota inteira | <strong>R$ 5,83</strong> Ananda).
+              </div>
+              <div class="p-3.5 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]">
+                <strong>⏳ Meia cota (0,5) para Ananda (chegada dia 28 manhã):</strong> Mercado, Combustível, Alimentação (exceto Krispy Kreme) e Pedágio — Total <strong>9,5 cotas</strong> por item. Demais categorias: <strong>10,0 cotas</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- BLOCO 3: PLANILHA GERAL DE DESPESAS                               -->
+      <!-- (Cards Táteis no Mobile | Tabela Completa Expansível no Desktop)   -->
+      <!-- ================================================================= -->
+      <section id="sec-despesas" data-mobile-tab="despesas" class="view-panel hidden md:block space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--sea)]">ITENS 01 A 11 E 13 A 31</p>
+            <h2 class="font-display text-2xl lg:text-3xl font-black leading-tight">Planilha Geral de Despesas</h2>
+            <p class="text-xs md:text-sm text-[var(--muted)] mt-0.5">Toque ou clique em "Cotas" em qualquer lançamento para ver a divisão detalhada por grupo.</p>
+          </div>
+        </div>
+
+        <!-- Unified Filter Controls (Responsive: stacked on mobile, single row on desktop) -->
+        <div class="rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] p-4 md:p-5 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row gap-3">
+            <!-- Search Input -->
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] text-sm"></i>
+              <input
+                type="text"
+                id="expenseSearchInput"
+                placeholder="Buscar por item, estabelecimento, categoria, pagador ou #..."
+                aria-label="Buscar despesas"
+                class="w-full rounded-2xl border border-[var(--line)] bg-[var(--bg)] py-2.5 pl-10 pr-9 text-sm font-semibold outline-none focus:ring-2 focus:ring-[var(--sea)] transition"
+              >
+              <button id="clearSearchBtn" onclick="clearExpenseSearch()" aria-label="Limpar busca" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--ink)] p-1">
+                <i class="fa-solid fa-circle-xmark"></i>
+              </button>
+            </div>
+
+            <!-- Desktop Select Dropdowns (Hidden on Mobile, visible on Desktop) -->
+            <div class="hidden md:flex items-center gap-2.5 shrink-0">
+              <select id="desktopCategorySelect" aria-label="Filtrar por categoria" onchange="setExpenseCategory(this.value)" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-[var(--sea)]">
+                <!-- Populated via JS -->
+              </select>
+              <select id="desktopPayerSelect" aria-label="Filtrar por pagador" onchange="setExpensePayer(this.value)" class="rounded-2xl border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2.5 text-sm font-bold outline-none focus:ring-2 focus:ring-[var(--sea)]">
+                <!-- Populated via JS -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Mobile Horizontal Filter Chips (Hidden on Desktop) -->
+          <div class="md:hidden space-y-3">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted)] mb-1.5 px-0.5">Categoria</div>
+              <div id="categoryChipsStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted)] mb-1.5 px-0.5">Pagador</div>
+              <div id="payerChipsStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Filtered Counter & Subtotal Bar -->
+          <div class="rounded-2xl bg-[var(--surface-2)] border border-[var(--line)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm">
+            <span class="whitespace-nowrap"><strong id="expCountLabel" class="text-[var(--sea)]">30</strong> de 30 itens exibidos</span>
+            <div class="flex items-center gap-3 whitespace-nowrap">
+              <span>Subtotal exibido: <strong id="expSubtotalLabel" class="money font-black">R$ 3.334,90</strong></span>
+              <button id="resetAllFiltersBtn" onclick="resetAllExpenseFilters()" class="hidden font-extrabold text-[var(--coral)] underline whitespace-nowrap">
+                Limpar filtros
+              </button>
+            </div>
+          </div>
+
+          <!-- MOBILE: Compact Expandable Expense Cards (< 768px) -->
+          <div id="expensesCardsContainer" class="md:hidden space-y-2.5">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- DESKTOP: Full Interactive Expense Table (>= 768px) -->
+          <div class="hidden md:block overflow-x-auto rounded-2xl border border-[var(--line)]">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[var(--surface-2)] text-xs font-extrabold uppercase tracking-wider text-[var(--ink)]">
+                <tr>
+                  <th class="px-3.5 py-3.5">#</th>
+                  <th class="px-3.5 py-3.5">Data</th>
+                  <th class="px-3.5 py-3.5">Categoria</th>
+                  <th class="px-3.5 py-3.5">Descrição da Despesa</th>
+                  <th class="px-3.5 py-3.5">Pagador</th>
+                  <th class="px-3.5 py-3.5 text-right">Valor (R$)</th>
+                  <th class="px-3.5 py-3.5 text-right">Cotas</th>
+                  <th class="px-3.5 py-3.5 text-center">Divisão</th>
+                </tr>
+              </thead>
+              <tbody id="desktopExpensesTableBody" class="divide-y divide-[var(--line)]">
+                <!-- Populated via JS -->
+              </tbody>
+              <tfoot>
+                <tr class="border-t-2 border-[var(--ink)] bg-[var(--surface-2)] font-black">
+                  <td colspan="5" class="px-4 py-3.5 whitespace-nowrap">TOTAL GERAL (MÊS 1)</td>
+                  <td class="px-4 py-3.5 text-right money">R$ 3.334,90</td>
+                  <td colspan="2"></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <p class="text-[11px] md:text-xs text-[var(--muted)] px-1 leading-relaxed">
+            Distribuição padrão: Luc/Gio 2 · Jul/Edu 2 · Mon/Hel 2 (exceto item 01) · Rita 1 · Ana J. 1 · Ant. 1 (exceto item 20) · Ananda 0,5 ou 1 ou — (item 20). Centavos são distribuídos por maiores restos em cada despesa; empates seguem ordem rotativa pelo número do item. Não há lançamento nº 12; itens 24 a 31 não possuem data específica informada.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- BLOCO 4: PARCELAS (3X) — PROVISIONAMENTO MENSAL                   -->
+      <!-- (Cards no Mobile | Cards Explicativos + Tabela Completa Desktop)   -->
+      <!-- ================================================================= -->
+      <section id="sec-parcelas" data-mobile-tab="parcelas" class="view-panel hidden md:block space-y-5">
+        <div>
+          <p class="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--sea)]">PROVISIONAMENTO FUTURO</p>
+          <h2 class="font-display text-2xl lg:text-3xl font-black leading-tight">Provisionamento Mensal (Parcelas 2/3 e 3/3)</h2>
+          <p class="text-xs md:text-sm text-[var(--muted)] mt-0.5">Acertos previstos para Jan/27 e Fev/27 + consolidado geral dos 3 meses.</p>
+        </div>
+
+        <!-- 2 Explanatory Rule Cards (Stacked on Mobile, 2 Columns on Desktop) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 md:p-5 shadow-sm flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-[var(--surface-2)] text-[var(--sea)] flex items-center justify-center shrink-0 text-lg">
+              <i class="fa-solid fa-car-side"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display text-base md:text-lg font-black">Aluguel Localiza</h3>
+                <span class="rounded-full bg-[var(--surface-2)] px-2.5 py-0.5 text-[10px] font-extrabold text-[var(--sea)]">7,5 cotas</span>
+              </div>
+              <p class="text-xs md:text-sm text-[var(--ink)] mt-1 leading-relaxed">
+                <strong>R$ 30,37</strong> por cota inteira (R$ 60,74 casal) | <strong>R$ 15,18</strong> Ananda
+              </p>
+              <p class="text-[11px] md:text-xs font-bold text-[var(--red)] mt-0.5">Mônica &amp; Helen isentas (0 cotas).</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 md:p-5 shadow-sm flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-[var(--surface-3)] text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 text-lg">
+              <i class="fa-solid fa-road"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display text-base md:text-lg font-black">Pedágio Carro Alugado</h3>
+                <span class="rounded-full bg-[var(--surface-3)] px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800 dark:text-amber-200">9,5 cotas</span>
+              </div>
+              <p class="text-xs md:text-sm text-[var(--ink)] mt-1 leading-relaxed">
+                <strong>R$ 11,66</strong> por cota inteira (R$ 23,32 casal) | <strong>R$ 5,83</strong> Ananda
+              </p>
+              <p class="text-[11px] md:text-xs text-[var(--muted)] mt-0.5">Localizabrrac • Dividido entre todos os 7 grupos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile: Group Provisioning Cards (< 768px) -->
+        <div id="provisioningCardsList" class="md:hidden space-y-3">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Desktop: Comparative Provisioning Table (>= 768px) -->
+        <div class="hidden md:block rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
+          <div class="overflow-x-auto rounded-2xl border border-[var(--line)]">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-[var(--surface-2)] text-xs font-extrabold uppercase tracking-wider text-[var(--ink)]">
+                <tr>
+                  <th class="px-4 py-3.5">Grupo / Participante</th>
+                  <th class="px-4 py-3.5 text-right">Mês 1 (Dez/26)</th>
+                  <th class="px-4 py-3.5 text-right">Mês 2 (Jan/27 — Parc. 2/3)</th>
+                  <th class="px-4 py-3.5 text-right">Mês 3 (Fev/27 — Parc. 3/3)</th>
+                  <th class="px-4 py-3.5 text-right">Total Geral (3 Meses)</th>
+                </tr>
+              </thead>
+              <tbody id="desktopProvisioningTableBody" class="divide-y divide-[var(--line)]">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--surface-3)] border border-[var(--line)] p-4 text-xs md:text-sm leading-relaxed text-[var(--muted)]">
+          <strong>Leitura:</strong> Sinal <span class="font-extrabold text-[var(--green)]">+</span> indica valor a receber; sinal <span class="font-extrabold text-[var(--red)]">−</span> indica valor a pagar. Os valores de Jan/27 (2/3) e Fev/27 (3/3) referem-se exclusivamente às parcelas restantes do aluguel e do pedágio do carro alugado, supondo que Giovana pague ambas. Valores por cota são aproximados; a distribuição de centavos por item determina os saldos.
+        </div>
+      </section>
+
+      <!-- Desktop Footer -->
+      <footer class="hidden md:block rounded-[1.75rem] bg-[var(--surface-3)] border border-[var(--line)] p-6 text-center">
+        <div class="flex items-center justify-center gap-2 text-sm font-black text-[var(--ink)]">
+          <i class="fa-regular fa-calendar-check text-[var(--sea)]"></i>
+          <span>Viagem Praia Grande • Novembro/2026</span>
+        </div>
+        <p class="mt-1.5 text-xs text-[var(--muted)]">
+          Rateio com fechamento exato no Mês 1: R$ 3.334,90 devidos = R$ 3.334,90 pagos.
+        </p>
+      </footer>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- FIXED BOTTOM TAB BAR (MOBILE ONLY < 768px)                          -->
+    <!-- =================================================================== -->
+    <nav class="md:hidden bottom-nav fixed bottom-0 left-0 right-0 w-full z-40" role="tablist" aria-label="Navegação Mobile">
+      <div class="grid grid-cols-4 px-2 py-1.5">
+        <button onclick="switchAppTab('resumo')" id="nav-resumo" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-[var(--sea)] font-extrabold tap-scale" role="tab" aria-selected="true">
+          <div class="nav-pill px-3.5 py-1 rounded-full bg-[var(--surface-2)] transition-colors">
+            <i class="fa-solid fa-scale-balanced text-base"></i>
+          </div>
+          <span class="text-[11px] mt-1">Acerto</span>
+        </button>
+
+        <button onclick="switchAppTab('despesas')" id="nav-despesas" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-[var(--muted)] font-bold tap-scale" role="tab" aria-selected="false">
+          <div class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+            <i class="fa-solid fa-receipt text-base"></i>
+          </div>
+          <span class="text-[11px] mt-1">Despesas</span>
+        </button>
+
+        <button onclick="switchAppTab('categorias')" id="nav-categorias" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-[var(--muted)] font-bold tap-scale" role="tab" aria-selected="false">
+          <div class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+            <i class="fa-solid fa-chart-pie text-base"></i>
+          </div>
+          <span class="text-[11px] mt-1">Categorias</span>
+        </button>
+
+        <button onclick="switchAppTab('parcelas')" id="nav-parcelas" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-2xl text-[var(--muted)] font-bold tap-scale" role="tab" aria-selected="false">
+          <div class="nav-pill px-3.5 py-1 rounded-full transition-colors">
+            <i class="fa-regular fa-calendar-check text-base"></i>
+          </div>
+          <span class="text-[11px] mt-1">Parcelas (3x)</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- Native-style Floating Toast Notification -->
+  <div id="appToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none w-[90%] max-w-sm">
+    <div class="bg-[#173f3a] text-white px-4 py-3 rounded-2xl shadow-xl border border-teal-600/40 flex items-center gap-3">
+      <div class="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-check text-sm"></i>
+      </div>
+      <span id="appToastText" class="text-xs sm:text-sm font-bold leading-snug">Resumo copiado para WhatsApp!</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BASE DE DADOS EXATA (100% FIEL AO RATEIO)
+    // =========================================================================
+    let groups = [
+      {
+        id: 'lucGio',
+        shortName: 'Luc/Gio',
+        name: 'Lucas & Giovana',
+        emoji: '🌊',
+        quotasLabel: '2 cotas',
+        detail: 'Lucas + Giovana',
+        payerNote: 'Pagamentos via Nubank Giovana'
+      },
+      {
+        id: 'julEdu',
+        shortName: 'Jul/Edu',
+        name: 'Júlia & Eduardo',
+        emoji: '🐚',
+        quotasLabel: '2 cotas',
+        detail: 'Júlia + Eduardo',
+        payerNote: 'Pagamentos via Júlia'
+      },
+      {
+        id: 'monHel',
+        shortName: 'Mon/Hel',
+        name: 'Mônica & Helen',
+        emoji: '🌴',
+        quotasLabel: '2 cotas',
+        detail: 'Mônica + Helen',
+        payerNote: 'Pagamentos via Mônica'
+      },
+      {
+        id: 'rita',
+        shortName: 'Rita',
+        name: 'Rita',
+        emoji: '☀️',
+        quotasLabel: '1 cota',
+        detail: 'Cota individual',
+        payerNote: 'Sem pagamento registrado no Mês 1'
+      },
+      {
+        id: 'anaJ',
+        shortName: 'Ana Júlia',
+        name: 'Ana Júlia',
+        emoji: '🍦',
+        quotasLabel: '1 cota',
+        detail: 'Cota individual',
+        payerNote: 'Sem pagamento registrado no Mês 1'
+      },
+      {
+        id: 'ant',
+        shortName: 'Antonieta',
+        name: 'Antonieta',
+        emoji: '⭐',
+        quotasLabel: '1 cota',
+        detail: 'Cota individual',
+        payerNote: 'Sem pagamento registrado no Mês 1'
+      },
+      {
+        id: 'ananda',
+        shortName: 'Ananda',
+        name: 'Ananda',
+        emoji: '🦀',
+        quotasLabel: 'Cota variável',
+        detail: 'Chegada dia 28 manhã',
+        payerNote: 'Pagamentos via Ananda'
+      }
+    ];
+
+    const expenses = [
+      { n: 1, date: '26/11', category: 'Aluguel de Carro', desc: 'Localiza - Parcela 1/3', payer: 'Giovana', value: 227.77, quotas: 7.5, q: { lucGio: 2, julEdu: 2, monHel: 0, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 2, date: '27/11', category: 'Mercado', desc: 'Assai Atacadista Lj104', payer: 'Giovana', value: 648.83, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 3, date: '27/11', category: 'Combustível', desc: 'Auto Posto Sp Litoral', payer: 'Giovana', value: 50.00, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 4, date: '27/11', category: 'Alimentação', desc: 'Fpprestaurante', payer: 'Giovana', value: 156.00, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 5, date: '27/11', category: 'Casa / Utilidades', desc: 'Mundial Gas Comercio D', payer: 'Giovana', value: 135.00, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 6, date: '27/11', category: 'Casa / Utilidades', desc: 'Nucleo da Agua', payer: 'Giovana', value: 20.00, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 7, date: '27/11', category: 'Alimentação', desc: 'Tennessee Guilhermina', payer: 'Giovana', value: 41.36, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 8, date: '28/11', category: 'Combustível', desc: 'Apbaraodaassis - etanol', payer: 'Giovana', value: 139.02, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 9, date: '28/11', category: 'Mercado', desc: 'Apbaraodaassis - gelo', payer: 'Giovana', value: 20.00, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 10, date: '28/11', category: 'Mercado', desc: 'Assai Atacadista Lj104', payer: 'Giovana', value: 388.11, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 11, date: '28/11', category: 'Alimentação', desc: 'Janilson Brito - Milho', payer: 'Giovana', value: 70.00, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 13, date: '28/11', category: 'Mercado', desc: 'Oxxo Padre Pedro', payer: 'Giovana', value: 15.77, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 14, date: '29/11', category: 'Transporte / App', desc: 'Dl *Uberrides', payer: 'Giovana', value: 26.48, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 15, date: '29/11', category: 'Transporte / App', desc: 'Dl*Uberrides', payer: 'Giovana', value: 19.34, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 16, date: '29/11', category: 'Transporte / App', desc: 'Dl*Uberrides', payer: 'Giovana', value: 14.79, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 17, date: '29/11', category: 'Alimentação', desc: 'Panific Nova Charme', payer: 'Giovana', value: 21.48, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 18, date: '29/11', category: 'Lazer', desc: 'Redecine Pgd', payer: 'Giovana', value: 220.00, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 19, date: '30/11', category: 'Combustível', desc: 'Apbaraodaassis', payer: 'Giovana', value: 90.50, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 20, date: '30/11', category: 'Alimentação', desc: 'Krispy Kreme Band', payer: 'Giovana', value: 139.40, quotas: 8.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 0, ananda: 0 } },
+      { n: 21, date: '30/11', category: 'Combustível', desc: 'Posto Educandario', payer: 'Giovana', value: 149.58, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 22, date: '01/12', category: 'Pedágio', desc: 'Localizabrrac - Parcela 1/3 (Pedágio)', payer: 'Giovana', value: 110.77, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 23, date: '01/12', category: 'Diversos', desc: 'R F L Ribeirao Preto A', payer: 'Giovana', value: 15.00, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 24, date: '—', category: 'Pedágio', desc: 'Pedágio Carro Mônica', payer: 'Mônica', value: 232.56, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 25, date: '—', category: 'Combustível', desc: 'Abastecimento Carro Mônica', payer: 'Mônica', value: 50.00, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 26, date: '—', category: 'Combustível', desc: 'Abastecimento Carro Mônica', payer: 'Mônica', value: 96.35, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 27, date: '—', category: 'Combustível', desc: 'Abastecimento Carro Mônica', payer: 'Mônica', value: 171.60, quotas: 9.5, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 0.5 } },
+      { n: 28, date: '—', category: 'Transporte / App', desc: 'UberX (Corrida 1)', payer: 'Ananda', value: 13.95, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 29, date: '—', category: 'Transporte / App', desc: 'UberX (Corrida 2)', payer: 'Ananda', value: 21.97, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 30, date: '—', category: 'Transporte / App', desc: 'Uber (Corrida 1)', payer: 'Júlia', value: 16.67, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } },
+      { n: 31, date: '—', category: 'Transporte / App', desc: 'Uber (Corrida 2)', payer: 'Júlia', value: 12.60, quotas: 10.0, q: { lucGio: 2, julEdu: 2, monHel: 2, rita: 1, anaJ: 1, ant: 1, ananda: 1 } }
+    ];
+
+    groups = Rateio.calculateRateio(groups, expenses);
+    const categoryColors = {
+      'Mercado': '#0f766e', 'Combustível': '#f2a93b', 'Alimentação': '#f26d5b',
+      'Pedágio': '#7c6cf0', 'Aluguel de Carro': '#0891b2', 'Lazer': '#ec4899',
+      'Casa / Utilidades': '#65a30d', 'Transporte / App': '#475569', 'Diversos': '#94a3b8'
+    };
+    const totalCents = expenses.reduce((sum, expense) => sum + Math.round(expense.value * 100), 0);
+    const categoriesSummary = Object.entries(categoryColors).map(([name, color]) => {
+      const cents = expenses.filter(expense => expense.category === name)
+        .reduce((sum, expense) => sum + Math.round(expense.value * 100), 0);
+      return { name, color, value: cents / 100, pct: cents * 100 / totalCents };
+    });
+
+    const catBadgeColors = {
+      'Mercado': '#0f766e',
+      'Combustível': '#b45309',
+      'Alimentação': '#dc2626',
+      'Casa / Utilidades': '#15803d',
+      'Transporte / App': '#475569',
+      'Lazer': '#be185d',
+      'Pedágio': '#6d28d9',
+      'Diversos': '#64748b',
+      'Aluguel de Carro': '#0369a1'
+    };
+
+    const state = {
+      activeTab: 'resumo',
+      selectedGroupId: 'lucGio',
+      searchQuery: '',
+      selectedCategory: 'Todas',
+      selectedPayer: 'Todos',
+      expandedExpenseId: null,
+      donutChartInstance: null
+    };
+
+    function formatMoney(val) {
+      return Math.abs(val).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function toggleRulesAccordion() {
+      const body = document.getElementById('rulesAccordionBody');
+      const chevron = document.getElementById('rulesChevron');
+      if (body && chevron) {
+        const isHidden = body.classList.toggle('hidden');
+        chevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+        document.querySelector('[aria-controls="rulesAccordionBody"]').setAttribute('aria-expanded', String(!isHidden));
+      }
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        const yOffset = -72;
+        const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVEGAÇÃO ENTRE ABAS (MOBILE BOTTOM BAR)
+    // =========================================================================
+    function switchAppTab(tabKey) {
+      state.activeTab = tabKey;
+
+      // Toggle mobile tab sections using data-mobile-tab attribute
+      document.querySelectorAll('[data-mobile-tab]').forEach(section => {
+        const secTab = section.getAttribute('data-mobile-tab');
+        if (secTab === tabKey) {
+          section.classList.remove('hidden');
+        } else {
+          section.classList.add('hidden');
+        }
+      });
+
+      // Update bottom nav button styles
+      ['resumo', 'despesas', 'categorias', 'parcelas'].forEach(key => {
+        const navBtn = document.getElementById(`nav-${key}`);
+        const navPill = navBtn.querySelector('.nav-pill');
+
+        if (key === tabKey) {
+          navBtn.classList.remove('text-[var(--muted)]', 'font-bold');
+          navBtn.classList.add('text-[var(--sea)]', 'font-extrabold');
+          navBtn.setAttribute('aria-selected', 'true');
+          navPill.classList.add('bg-[var(--surface-2)]');
+        } else {
+          navBtn.classList.add('text-[var(--muted)]', 'font-bold');
+          navBtn.classList.remove('text-[var(--sea)]', 'font-extrabold');
+          navBtn.setAttribute('aria-selected', 'false');
+          navPill.classList.remove('bg-[var(--surface-2)]');
+        }
+      });
+
+      // Initialize chart lazily when opening Categorias tab on mobile
+      if (tabKey === 'categorias' && !state.donutChartInstance) {
+        initCategoriesChart();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. RESUMO / ACERTO & PARTICIPANTES
+    // =========================================================================
+    function renderUserSelector() {
+      const strip = document.getElementById('userSelectorStrip');
+      strip.innerHTML = groups.map(g => {
+        const isSelected = g.id === state.selectedGroupId;
+        return `
+          <button
+            onclick="selectUserGroup('${g.id}')"
+            class="tap-scale shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition ${
+              isSelected
+                ? 'bg-[#0f766e] text-white border-[#0f766e] shadow-sm'
+                : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--line)] hover:border-[var(--sea)]'
+            }"
+          >
+            <span>${g.emoji}</span>
+            <span>${g.shortName}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUserGroup(id) {
+      state.selectedGroupId = id;
+      renderUserSelector();
+      renderSelectedGroupCard();
+      renderClosingCards();
+    }
+
+    function renderSelectedGroupCard() {
+      const g = groups.find(item => item.id === state.selectedGroupId);
+      if (!g) return;
+
+      const isReceive = g.balM1 >= 0;
+      const badgeBg = isReceive ? 'var(--green-bg)' : 'var(--red-bg)';
+      const badgeColor = isReceive ? 'var(--green)' : 'var(--red)';
+
+      const card = document.getElementById('selectedGroupCard');
+      card.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
+          <!-- Group Identity -->
+          <div class="lg:col-span-4 flex items-start justify-between lg:justify-start gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">${g.emoji}</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display text-xl md:text-2xl font-black leading-tight">${g.name}</h3>
+                  <span class="hidden lg:inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black" style="background: ${badgeBg}; color: ${badgeColor};">
+                    ${g.status}
+                  </span>
+                </div>
+                <p class="text-xs font-bold text-[var(--muted)] mt-0.5">${g.quotasLabel} • ${g.payerNote}</p>
+              </div>
+            </div>
+            <span class="lg:hidden rounded-full px-2.5 py-1 text-[11px] font-black shrink-0" style="background: ${badgeBg}; color: ${badgeColor};">
+              ${g.status}
+            </span>
+          </div>
+
+          <!-- Saldo Mês 1 Highlight -->
+          <div class="lg:col-span-4 rounded-2xl p-4 flex items-center justify-between gap-3" style="background: ${badgeBg};">
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap" style="color: ${badgeColor};">
+                Saldo Mês 1 (Dez/26)
+              </div>
+              <div class="money font-display text-xl sm:text-2xl lg:text-[1.65rem] font-black mt-0.5" style="color: ${badgeColor};">
+                ${formatSignedMoney(g.balM1)}
+              </div>
+            </div>
+            <div class="text-right text-xs space-y-1 shrink-0">
+              <div class="whitespace-nowrap"><span class="text-[var(--muted)] font-semibold">Devido:</span> <strong class="money">R$ ${formatMoney(g.dueM1)}</strong></div>
+              <div class="whitespace-nowrap"><span class="text-[var(--muted)] font-semibold">Pago:</span> <strong class="money">R$ ${formatMoney(g.paidM1)}</strong></div>
+            </div>
+          </div>
+
+          <!-- Installments & Copy Actions -->
+          <div class="lg:col-span-4 space-y-3">
+            <div class="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--line)] px-1.5 py-2">
+                <div class="text-[10px] font-bold text-[var(--muted)] whitespace-nowrap">Jan/27 (2/3)</div>
+                <div class="money text-[11px] sm:text-xs font-black mt-0.5" style="color: ${badgeColor};">${formatSignedMoney(g.balM2)}</div>
+              </div>
+              <div class="rounded-xl bg-[var(--bg)] border border-[var(--line)] px-1.5 py-2">
+                <div class="text-[10px] font-bold text-[var(--muted)] whitespace-nowrap">Fev/27 (3/3)</div>
+                <div class="money text-[11px] sm:text-xs font-black mt-0.5" style="color: ${badgeColor};">${formatSignedMoney(g.balM3)}</div>
+              </div>
+              <div class="rounded-xl bg-[var(--surface-2)] border border-[var(--line)] px-1.5 py-2">
+                <div class="text-[10px] font-bold text-[var(--sea)] whitespace-nowrap">Total 3 Meses</div>
+                <div class="money text-[11px] sm:text-xs font-black mt-0.5" style="color: ${badgeColor};">${formatSignedMoney(g.total3M)}</div>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="copyIndividualSummary('${g.id}')" class="tap-scale flex-1 rounded-full bg-[#0f766e] text-white py-2.5 px-3.5 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-sm hover:brightness-110 whitespace-nowrap">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>Copiar resumo de ${g.shortName}</span>
+              </button>
+              <button onclick="copyFullSummary()" class="tap-scale rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] py-2.5 px-3.5 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 hover:bg-[var(--surface-2)] whitespace-nowrap shrink-0">
+                <i class="fa-regular fa-copy"></i>
+                <span>Geral</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClosingCards() {
+      // 1. Mobile Cards
+      const container = document.getElementById('closingCardsList');
+      container.innerHTML = groups.map(g => {
+        const isReceive = g.balM1 >= 0;
+        const isHighlighted = g.id === state.selectedGroupId;
+        const badgeBg = isReceive ? 'var(--green-bg)' : 'var(--red-bg)';
+        const badgeColor = isReceive ? 'var(--green)' : 'var(--red)';
+
+        return `
+          <div
+            onclick="selectUserGroup('${g.id}')"
+            class="tap-scale cursor-pointer rounded-2xl border ${isHighlighted ? 'border-[#0f766e] ring-1 ring-[#0f766e]' : 'border-[var(--line)]'} bg-[var(--surface)] p-3.5 shadow-sm flex items-center justify-between gap-2.5"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl shrink-0">${g.emoji}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h4 class="font-extrabold text-sm truncate">${g.name}</h4>
+                  <span class="text-[10px] font-bold text-[var(--muted)] shrink-0 whitespace-nowrap">(${g.quotasLabel})</span>
+                </div>
+                <div class="text-[11px] text-[var(--muted)] mt-0.5 flex flex-wrap gap-x-1.5">
+                  <span class="whitespace-nowrap">Devido <strong class="money">R$ ${formatMoney(g.dueM1)}</strong></span>
+                  <span>•</span>
+                  <span class="whitespace-nowrap">Pago <strong class="money">R$ ${formatMoney(g.paidM1)}</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0">
+              <div class="money font-display text-sm sm:text-base font-black" style="color: ${badgeColor};">
+                ${formatSignedMoney(g.balM1)}
+              </div>
+              <span class="inline-block mt-0.5 rounded-full px-2 py-0.5 text-[9px] font-black tracking-wide whitespace-nowrap" style="background: ${badgeBg}; color: ${badgeColor};">
+                ${g.status}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Desktop Table Rows
+      const tbody = document.getElementById('desktopClosingTableBody');
+      if (tbody) {
+        tbody.innerHTML = groups.map(g => {
+          const isReceive = g.balM1 >= 0;
+          const isHighlighted = g.id === state.selectedGroupId;
+          const badgeBg = isReceive ? 'var(--green-bg)' : 'var(--red-bg)';
+          const badgeColor = isReceive ? 'var(--green)' : 'var(--red)';
+
+          return `
+            <tr
+              onclick="selectUserGroup('${g.id}')"
+              class="cursor-pointer transition ${isHighlighted ? 'bg-[var(--surface-2)]/70' : 'hover:bg-[var(--surface-2)]/40'}"
+            >
+              <td class="px-4 py-3.5 font-extrabold whitespace-nowrap">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-lg">${g.emoji}</span>
+                  <div>
+                    <div>${g.name}</div>
+                    <div class="text-[11px] font-semibold text-[var(--muted)]">${g.quotasLabel}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-4 py-3.5 text-right font-semibold money">R$ ${formatMoney(g.dueM1)}</td>
+              <td class="px-4 py-3.5 text-right font-semibold money">R$ ${formatMoney(g.paidM1)}</td>
+              <td class="px-4 py-3.5 text-right font-display text-base font-black money" style="color: ${badgeColor};">
+                ${formatSignedMoney(g.balM1)}
+              </td>
+              <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                <span class="inline-block rounded-full px-2.5 py-1 text-[10px] font-black tracking-wide whitespace-nowrap" style="background: ${badgeBg}; color: ${badgeColor};">
+                  ${g.status}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderDesktopParticipantsGrid() {
+      const grid = document.getElementById('desktopParticipantsGrid');
+      if (!grid) return;
+
+      const groupCards = groups.map(g => `
+        <article onclick="selectUserGroup('${g.id}'); scrollToSection('sec-meu-resumo');" class="tap-scale cursor-pointer rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm hover:border-[var(--sea)] transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-2xl">${g.emoji}</span>
+              <span class="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--sea)] whitespace-nowrap">${g.quotasLabel}</span>
+            </div>
+            <h3 class="font-display mt-2.5 text-xl font-black">${g.name}</h3>
+            <p class="mt-0.5 text-xs font-semibold text-[var(--muted)]">${g.detail}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-dashed border-[var(--line)]">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted)]">Pago no Mês 1</div>
+            <div class="money text-base font-black mt-0.5">R$ ${formatMoney(g.paidM1)}</div>
+            <div class="text-[11px] text-[var(--muted)] mt-0.5">${g.payerNote}</div>
+          </div>
+        </article>
+      `).join('');
+
+      const infoCard = `
+        <article class="rounded-3xl bg-[#173f3a] p-5 text-white shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-[#f2c94c] text-lg">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <h3 class="font-display mt-3 text-xl font-black">Como funciona?</h3>
+            <p class="mt-2 text-xs leading-relaxed text-teal-50">
+              Quem pagou mais do que sua cota devida recebe a diferença. Quem pagou menos, transfere o saldo para fechar a conta.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/15 text-xs font-extrabold text-[#f2c94c]">
+            Fechamento Exato: R$ 0,00
+          </div>
+        </article>
+      `;
+
+      grid.innerHTML = groupCards + infoCard;
+    }
+
+    function formatSignedMoney(val) {
+      const sign = val >= 0 ? '+' : '−';
+      return `${sign}R$ ${formatMoney(val)}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('appToast');
+      document.getElementById('appToastText').textContent = msg;
+      toast.classList.remove('-translate-y-24', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('-translate-y-24', 'opacity-0');
+      }, 2800);
+    }
+
+    async function copyTextToClipboard(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (e) {
+        console.error('Falha ao copiar resumo:', e);
+        showToast('Não foi possível copiar. Verifique a permissão da área de transferência.');
+      }
+    }
+
+    // =========================================================================
+    // 6. ABA 2: DESPESAS (FILTROS + CARDS MOBILE + TABELA DESKTOP)
+    // =========================================================================
+    function renderExpenseFilterChips() {
+      const catList = ['Todas', ...new Set(expenses.map(e => e.category))];
+      const payerList = ['Todos', ...new Set(expenses.map(e => e.payer))];
+
+      // Mobile Chips
+      document.getElementById('categoryChipsStrip').innerHTML = catList.map(c => {
+        const active = state.selectedCategory === c;
+        return `
+          <button
+            onclick="setExpenseCategory('${c}')"
+            class="tap-scale shrink-0 rounded-full px-3 py-1.5 text-xs font-extrabold border transition ${
+              active
+                ? 'bg-[#0f766e] text-white border-[#0f766e]'
+                : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--line)]'
+            }"
+          >
+            ${c}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('payerChipsStrip').innerHTML = payerList.map(p => {
+        const active = state.selectedPayer === p;
+        return `
+          <button
+            onclick="setExpensePayer('${p}')"
+            class="tap-scale shrink-0 rounded-full px-3 py-1.5 text-xs font-extrabold border transition ${
+              active
+                ? 'bg-[#173f3a] text-white border-[#173f3a]'
+                : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--line)]'
+            }"
+          >
+            ${p === 'Todos' ? 'Todos pagadores' : p}
+          </button>
+        `;
+      }).join('');
+
+      // Desktop Selects
+      const catSelect = document.getElementById('desktopCategorySelect');
+      if (catSelect) {
+        catSelect.innerHTML = catList.map(c => `<option value="${c}" ${state.selectedCategory === c ? 'selected' : ''}>${c === 'Todas' ? 'Todas as categorias' : c}</option>`).join('');
+      }
+      const payerSelect = document.getElementById('desktopPayerSelect');
+      if (payerSelect) {
+        payerSelect.innerHTML = payerList.map(p => `<option value="${p}" ${state.selectedPayer === p ? 'selected' : ''}>${p === 'Todos' ? 'Todos os pagadores' : 'Pago por ' + p}</option>`).join('');
+      }
+    }
+
+    function copyIndividualSummary(groupId) {
+      const g = groups.find(item => item.id === groupId);
+      if (!g) return;
+      const msg = [
+        `🏖️ *RATEIO PRAIA GRANDE (NOV/26) — ${g.name.toUpperCase()}*`,
+        `• Cotas: ${g.quotasLabel}`,
+        `• Devido no Mês 1: R$ ${formatMoney(g.dueM1)}`,
+        `• Já pago na viagem: R$ ${formatMoney(g.paidM1)}`,
+        `• *Saldo Mês 1 (Dez/26): ${formatSignedMoney(g.balM1)} (${g.status})*`,
+        ``,
+        `📅 *Parcelas Futuras (Localiza + Pedágio):*`,
+        `• Jan/27 (2/3): ${formatSignedMoney(g.balM2)}`,
+        `• Fev/27 (3/3): ${formatSignedMoney(g.balM3)}`,
+        `• Total Geral (3 meses): ${formatSignedMoney(g.total3M)}`
+      ].join('\n');
+
+      copyTextToClipboard(msg, `Resumo de ${g.name} copiado!`);
+    }
+
+    function copyFullSummary() {
+      const msg = [
+        `🏖️ *RATEIO — VIAGEM PRAIA GRANDE • MÊS 1 (NOV/26)*`,
+        `Total Mês 1: R$ ${formatMoney(totalCents / 100)}`,
+        ``,
+        `⚖️ *FECHAMENTO MÊS 1 (DEZ/26):*`,
+        ...groups.map(g => `• ${g.name}: ${g.status} ${formatSignedMoney(g.balM1)}`),
+        ``,
+        `Fechamento exato: R$ 3.334,90 devidos = R$ 3.334,90 pagos.`
+      ].join('\n');
+
+      copyTextToClipboard(msg, 'Resumo geral do acerto copiado!');
+    }
+
+    // =========================================================================
+    // 6. ABA 2: DESPESAS (FILTROS + CARDS EXPANSÍVEIS)
+    // =========================================================================
+    function setExpenseCategory(cat) {
+      state.selectedCategory = cat;
+      renderExpenseFilterChips();
+      renderExpensesList();
+    }
+
+    function setExpensePayer(payer) {
+      state.selectedPayer = payer;
+      renderExpenseFilterChips();
+      renderExpensesList();
+    }
+
+    function clearExpenseSearch() {
+      state.searchQuery = '';
+      document.getElementById('expenseSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderExpensesList();
+    }
+
+    function resetAllExpenseFilters() {
+      state.searchQuery = '';
+      state.selectedCategory = 'Todas';
+      state.selectedPayer = 'Todos';
+      document.getElementById('expenseSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderExpenseFilterChips();
+      renderExpensesList();
+    }
+
+    function toggleExpenseCard(itemNumber) {
+      state.expandedExpenseId = state.expandedExpenseId === itemNumber ? null : itemNumber;
+      renderExpensesList();
+    }
+
+    function formatQuotaChip(label, qVal, shareCents) {
+      if (qVal === 0) {
+        return `
+          <div class="rounded-xl px-1.5 py-1.5 text-center border border-rose-200/60" style="background: var(--red-bg); color: var(--red);">
+            <div class="text-[10px] font-extrabold whitespace-nowrap">${label}</div>
+            <div class="text-[11px] font-black mt-0.5 whitespace-nowrap">Isento (—)</div>
+          </div>
+        `;
+      }
+      const shareVal = shareCents / 100;
+      const isHalf = qVal === 0.5;
+      return `
+        <div class="rounded-xl px-1.5 py-1.5 text-center border border-[var(--line)] ${isHalf ? 'bg-[var(--surface-3)]' : 'bg-[var(--bg)]'}">
+          <div class="text-[10px] font-extrabold text-[var(--muted)] whitespace-nowrap">${label} (${qVal.toString().replace('.', ',')})</div>
+          <div class="money text-[11px] font-black mt-0.5 text-[var(--ink)]">R$ ${formatMoney(shareVal)}</div>
+        </div>
+      `;
+    }
+
+    function renderExpensesList() {
+      const qStr = state.searchQuery.toLowerCase().trim();
+      const filtered = expenses.filter(e => {
+        const numStr = String(e.n).padStart(2, '0');
+        const hay = `${numStr} ${e.date} ${e.category} ${e.desc} ${e.payer}`.toLowerCase();
+        const matchText = !qStr || hay.includes(qStr);
+        const matchCat = state.selectedCategory === 'Todas' || e.category === state.selectedCategory;
+        const matchPayer = state.selectedPayer === 'Todos' || e.payer === state.selectedPayer;
+        return matchText && matchCat && matchPayer;
+      });
+
+      const subtotal = filtered.reduce((acc, item) => acc + item.value, 0);
+      document.getElementById('expCountLabel').textContent = filtered.length;
+      document.getElementById('expSubtotalLabel').textContent = `R$ ${formatMoney(subtotal)}`;
+
+      const hasActiveFilters = qStr !== '' || state.selectedCategory !== 'Todas' || state.selectedPayer !== 'Todos';
+      document.getElementById('resetAllFiltersBtn').classList.toggle('hidden', !hasActiveFilters);
+
+      const container = document.getElementById('expensesCardsContainer');
+      const desktopTbody = document.getElementById('desktopExpensesTableBody');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center">
+            <i class="fa-regular fa-folder-open text-2xl text-[var(--muted)] mb-2"></i>
+            <p class="text-sm font-bold">Nenhum lançamento encontrado</p>
+            <p class="text-xs text-[var(--muted)] mt-1">Tente outro termo ou limpe os filtros.</p>
+          </div>
+        `;
+        if (desktopTbody) {
+          desktopTbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="px-4 py-8 text-center text-sm text-[var(--muted)]">
+                Nenhum lançamento encontrado com os filtros atuais.
+              </td>
+            </tr>
+          `;
+        }
+        return;
+      }
+
+      // Render Mobile Cards
+      container.innerHTML = filtered.map(e => {
+        const isExpanded = state.expandedExpenseId === e.n;
+        const badgeBg = catBadgeColors[e.category] || '#0f766e';
+        const unitQuotaCost = e.value / e.quotas;
+
+        return `
+          <div class="rounded-2xl border ${isExpanded ? 'border-[#0f766e] shadow-md' : 'border-[var(--line)] shadow-sm'} bg-[var(--surface)] overflow-hidden transition">
+            <button onclick="toggleExpenseCard(${e.n})" class="w-full p-3.5 text-left flex items-start justify-between gap-3 tap-scale">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-[11px] font-black text-[var(--muted)]">#${String(e.n).padStart(2, '0')}</span>
+                  <span class="text-[11px] font-bold text-[var(--muted)]">• ${e.date}</span>
+                  <span class="rounded-full px-2 py-0.5 text-[10px] font-extrabold text-white" style="background: ${badgeBg};">
+                    ${e.category}
+                  </span>
+                </div>
+                <h4 class="font-extrabold text-sm leading-snug text-[var(--ink)]">${e.desc}</h4>
+                <div class="text-[11px] font-semibold text-[var(--muted)] mt-1">
+                  Pago por <strong class="text-[var(--ink)]">${e.payer}</strong> • ${e.quotas.toLocaleString('pt-BR', { minimumFractionDigits: 1 })} cotas
+                </div>
+              </div>
+
+              <div class="text-right shrink-0 flex flex-col items-end">
+                <span class="money font-display text-base font-black text-[var(--ink)]">R$ ${formatMoney(e.value)}</span>
+                <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--sea)] whitespace-nowrap">
+                  <span>Cotas</span>
+                  <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[9px]"></i>
+                </span>
+              </div>
+            </button>
+
+            ${isExpanded ? `
+              <div class="px-3.5 pb-3.5 pt-2.5 border-t border-[var(--line)] bg-[var(--surface-2)]/40 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-[var(--muted)]">
+                  <span>Valor aproximado por cota inteira (1,0):</span>
+                  <strong class="money text-[var(--sea)]">R$ ${formatMoney(unitQuotaCost)}</strong>
+                </div>
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+                  ${formatQuotaChip('Luc/Gio', e.q.lucGio, e.shares.lucGio)}
+                  ${formatQuotaChip('Jul/Edu', e.q.julEdu, e.shares.julEdu)}
+                  ${formatQuotaChip('Mon/Hel', e.q.monHel, e.shares.monHel)}
+                  ${formatQuotaChip('Rita', e.q.rita, e.shares.rita)}
+                  ${formatQuotaChip('Ana J.', e.q.anaJ, e.shares.anaJ)}
+                  ${formatQuotaChip('Ant.', e.q.ant, e.shares.ant)}
+                  ${formatQuotaChip('Ananda', e.q.ananda, e.shares.ananda)}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Render Desktop Table Rows
+      if (desktopTbody) {
+        desktopTbody.innerHTML = filtered.map(e => {
+          const isExpanded = state.expandedExpenseId === e.n;
+          const badgeBg = catBadgeColors[e.category] || '#0f766e';
+          const unitQuotaCost = e.value / e.quotas;
+
+          return `
+            <tr class="hover:bg-[var(--surface-2)]/50 transition ${isExpanded ? 'bg-[var(--surface-2)]/60' : ''}">
+              <td class="px-3.5 py-3 font-black text-[var(--muted)] whitespace-nowrap">${String(e.n).padStart(2, '0')}</td>
+              <td class="px-3.5 py-3 whitespace-nowrap font-semibold">${e.date}</td>
+              <td class="px-3.5 py-3 whitespace-nowrap">
+                <span class="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white whitespace-nowrap" style="background: ${badgeBg};">
+                  ${e.category}
+                </span>
+              </td>
+              <td class="px-3.5 py-3 font-bold text-[var(--ink)]">${e.desc}</td>
+              <td class="px-3.5 py-3 font-semibold whitespace-nowrap">${e.payer}</td>
+              <td class="px-3.5 py-3 text-right font-black money">R$ ${formatMoney(e.value)}</td>
+              <td class="px-3.5 py-3 text-right font-bold whitespace-nowrap">${e.quotas.toLocaleString('pt-BR', { minimumFractionDigits: 1 })}</td>
+              <td class="px-3.5 py-3 text-center whitespace-nowrap">
+                <button onclick="toggleExpenseCard(${e.n})" class="tap-scale inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--sea)] hover:bg-[var(--surface-2)] whitespace-nowrap">
+                  <span>Cotas</span>
+                  <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[9px]"></i>
+                </button>
+              </td>
+            </tr>
+            ${isExpanded ? `
+              <tr class="bg-[var(--surface-3)]/80">
+                <td colspan="8" class="px-4 py-3.5">
+                  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="text-xs font-bold text-[var(--ink)] whitespace-nowrap">
+                      <strong>Distribuição Item ${String(e.n).padStart(2, '0')}:</strong> Cota inteira aproximada (1,0) = <strong class="money text-[var(--sea)]">R$ ${formatMoney(unitQuotaCost)}</strong>
+                    </div>
+                    <div class="grid grid-cols-7 gap-2 flex-1 max-w-3xl">
+                      ${formatQuotaChip('Luc/Gio', e.q.lucGio, e.shares.lucGio)}
+                      ${formatQuotaChip('Jul/Edu', e.q.julEdu, e.shares.julEdu)}
+                      ${formatQuotaChip('Mon/Hel', e.q.monHel, e.shares.monHel)}
+                      ${formatQuotaChip('Rita', e.q.rita, e.shares.rita)}
+                      ${formatQuotaChip('Ana J.', e.q.anaJ, e.shares.anaJ)}
+                      ${formatQuotaChip('Ant.', e.q.ant, e.shares.ant)}
+                      ${formatQuotaChip('Ananda', e.q.ananda, e.shares.ananda)}
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ` : ''}
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 7. ABA 3: CATEGORIAS (PROGRESS BARS + DONUT CHART)
+    // =========================================================================
+    function renderCategoriesProgressList() {
+      const container = document.getElementById('categoriesProgressList');
+      container.innerHTML = categoriesSummary.map(c => `
+        <div>
+          <div class="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
+            <span class="font-extrabold text-[var(--ink)] flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${c.color};"></span>
+              <span class="truncate">${c.name}</span>
+            </span>
+            <span class="shrink-0 whitespace-nowrap">
+              <strong class="money font-black">R$ ${formatMoney(c.value)}</strong>
+              <span class="money text-[var(--muted)] font-bold"> • ${c.pct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%</span>
+            </span>
+          </div>
+          <div class="mt-1.5 h-2.5 w-full rounded-full bg-[var(--surface-2)] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500" style="width: ${Math.max(c.pct, 2)}%; background: ${c.color};"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function initCategoriesChart() {
+      let start = 0;
+      const stops = categoriesSummary.map(category => {
+        const end = start + category.pct;
+        const stop = `${category.color} ${start}% ${end}%`;
+        start = end;
+        return stop;
+      });
+      document.getElementById('categoriesDonutChart').style.background = `conic-gradient(${stops.join(', ')})`;
+      state.donutChartInstance = true;
+    }
+
+    // =========================================================================
+    // 8. ABA 4: PARCELAS (3X) — PROVISIONAMENTO MENSAL
+    // =========================================================================
+    function renderProvisioningCards() {
+      // 1. Mobile Cards
+      const container = document.getElementById('provisioningCardsList');
+      container.innerHTML = groups.map(g => {
+        const isReceive = g.total3M >= 0;
+        const badgeBg = isReceive ? 'var(--green-bg)' : 'var(--red-bg)';
+        const badgeColor = isReceive ? 'var(--green)' : 'var(--red)';
+        const roleTag = isReceive ? 'Recebe' : 'Paga';
+
+        return `
+          <div class="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl shrink-0">${g.emoji}</span>
+                <div class="min-w-0">
+                  <h3 class="font-extrabold text-sm text-[var(--ink)] truncate">${g.name}</h3>
+                  <span class="text-[10px] font-bold text-[var(--muted)] whitespace-nowrap">${g.quotasLabel}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted)] whitespace-nowrap">Total 3 Meses (${roleTag})</div>
+                <div class="money font-display text-base font-black" style="color: ${badgeColor};">
+                  ${formatSignedMoney(g.total3M)}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+              <div class="rounded-xl bg-[var(--bg)] px-1.5 py-2 border border-[var(--line)]">
+                <div class="text-[10px] font-bold text-[var(--muted)] whitespace-nowrap">Mês 1 (Dez/26)</div>
+                <div class="money text-[11px] sm:text-xs font-extrabold mt-0.5 text-[var(--ink)]">${formatSignedMoney(g.balM1)}</div>
+              </div>
+              <div class="rounded-xl px-1.5 py-2 border border-[var(--line)]" style="background: ${badgeBg};">
+                <div class="text-[10px] font-bold whitespace-nowrap" style="color: ${badgeColor};">Mês 2 (2/3)</div>
+                <div class="money text-[11px] sm:text-xs font-black mt-0.5" style="color: ${badgeColor};">${formatSignedMoney(g.balM2)}</div>
+              </div>
+              <div class="rounded-xl px-1.5 py-2 border border-[var(--line)]" style="background: ${badgeBg};">
+                <div class="text-[10px] font-bold whitespace-nowrap" style="color: ${badgeColor};">Mês 3 (3/3)</div>
+                <div class="money text-[11px] sm:text-xs font-black mt-0.5" style="color: ${badgeColor};">${formatSignedMoney(g.balM3)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Desktop Table Rows
+      const tbody = document.getElementById('desktopProvisioningTableBody');
+      if (tbody) {
+        tbody.innerHTML = groups.map(g => {
+          const isReceive = g.total3M >= 0;
+          const color = isReceive ? 'var(--green)' : 'var(--red)';
+          const roleTag = isReceive ? 'recebe' : 'paga';
+
+          return `
+            <tr class="hover:bg-[var(--surface-2)]/40 transition">
+              <td class="px-4 py-3.5 font-extrabold whitespace-nowrap">
+                <span class="mr-2">${g.emoji}</span>
+                <span>${g.name}</span>
+                <span class="text-xs font-semibold text-[var(--muted)] ml-1">(${roleTag})</span>
+              </td>
+              <td class="px-4 py-3.5 text-right font-bold money" style="color: ${color};">${formatSignedMoney(g.balM1)}</td>
+              <td class="px-4 py-3.5 text-right font-bold money" style="color: ${color};">${formatSignedMoney(g.balM2)}</td>
+              <td class="px-4 py-3.5 text-right font-bold money" style="color: ${color};">${formatSignedMoney(g.balM3)}</td>
+              <td class="px-4 py-3.5 text-right font-display text-base font-black money" style="color: ${color};">${formatSignedMoney(g.total3M)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 9. INICIALIZAÇÃO DO APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Render Resumo, Fechamento & Participantes
+      renderUserSelector();
+      renderSelectedGroupCard();
+      renderClosingCards();
+      renderDesktopParticipantsGrid();
+
+      // Render Despesas (Mobile & Desktop)
+      renderExpenseFilterChips();
+      renderExpensesList();
+
+      // Render Categorias
+      renderCategoriesProgressList();
+
+      // Render Parcelas 3x (Mobile & Desktop)
+      renderProvisioningCards();
+
+      // Search input listener
+      const searchInput = document.getElementById('expenseSearchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+        renderExpensesList();
+      });
+    });
+  </script>
+</body>
+</html>
