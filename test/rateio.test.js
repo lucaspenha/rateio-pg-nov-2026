@@ -85,12 +85,9 @@ test('total previsto inclui as duas parcelas restantes apenas dos itens parcelad
   ]), 4327);
 });
 
-test('avatares fornecidos estão disponíveis e Antonieta usa avatar neutro', () => {
+test('avatares fornecidos estão disponíveis para todos os grupos', () => {
+  assert.equal(groups.find(group => group.id === 'ant').avatar, 'antonieta.jpg');
   for (const group of groups) {
-    if (group.id === 'ant') {
-      assert.equal(group.avatar, null);
-    } else {
-      assert.ok(fs.existsSync(`assets/avatars/${group.avatar}`), group.name);
-    }
+    assert.ok(fs.existsSync(`assets/avatars/${group.avatar}`), group.name);
   }
 });
