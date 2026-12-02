@@ -21,7 +21,7 @@ Importe o repositório na Vercel. O arquivo `vercel.json` configura o build e o 
 
 A página solicita que mecanismos de busca não a indexem; na Vercel, o cabeçalho `X-Robots-Tag` estende essa orientação a todos os arquivos, inclusive imagens. Essa instrução não impede o acesso direto e depende de cada mecanismo respeitá-la.
 
-A imagem de compartilhamento está em `assets/og-preview.png`. No build da Vercel, sua URL absoluta é gerada a partir das variáveis de sistema `VERCEL_PROJECT_PRODUCTION_URL` ou `VERCEL_URL`; mantenha as variáveis de sistema disponíveis no projeto. Para a prévia aparecer no WhatsApp, a página e a imagem precisam estar acessíveis publicamente, sem proteção de deploy. O WhatsApp pode manter uma versão anterior em cache.
+A imagem de compartilhamento está em `assets/og-preview.png`. O metadado `og:image` usa o endereço público estável `https://rateio-pg2026.vercel.app/assets/og-preview.png`, sem depender do domínio personalizado selecionado pela Vercel. Se mudar o endereço do projeto, atualize esse metadado e o teste correspondente. Para a prévia aparecer no WhatsApp, a página e a imagem precisam estar acessíveis publicamente, sem proteção de deploy. O WhatsApp pode manter uma versão anterior em cache.
 
 ## Alterações no rateio
 

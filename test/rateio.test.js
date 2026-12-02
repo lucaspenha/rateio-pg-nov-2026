@@ -107,21 +107,16 @@ test('build publica imagem Open Graph com URL absoluta e dimensões corretas', (
   const env = {
     ...process.env,
     VERCEL: '1',
+    VERCEL_ENV: 'production',
     VERCEL_URL: 'preview.example.com',
-    VERCEL_PROJECT_PRODUCTION_URL: 'production.example.com'
+    VERCEL_PROJECT_PRODUCTION_URL: 'dominio-nao-configurado.example.com'
   };
-  for (const [vercelEnv, host] of [['production', 'production.example.com'], ['preview', 'preview.example.com']]) {
-    const result = spawnSync(process.execPath, ['scripts/build.mjs'], {
-      env: { ...env, VERCEL_ENV: vercelEnv }, encoding: 'utf8'
-    });
-    assert.equal(result.status, 0, result.stderr);
-    const builtHtml = fs.readFileSync('dist/index.html', 'utf8');
-    assert.ok(builtHtml.includes(`<meta property="og:image" content="https://${host}/assets/og-preview.png">`));
-    assert.deepEqual(fs.readFileSync('dist/assets/og-preview.png'), image);
-  }
   const result = spawnSync(process.execPath, ['scripts/build.mjs'], {
-    env: { ...env, VERCEL_URL: '', VERCEL_PROJECT_PRODUCTION_URL: '' }, encoding: 'utf8'
+    env, encoding: 'utf8'
   });
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /VERCEL_URL/);
+  assert.equal(result.status, 0, result.stderr);
+  const builtHtml = fs.readFileSync('dist/index.html', 'utf8');
+  const imageUrl = new URL(builtHtml.match(/<meta property="og:image" content="([^"]+)">/)[1]);
+  assert.equal(imageUrl.origin, 'https://rateio-pg2026.vercel.app');
+  assert.deepEqual(fs.readFileSync(`dist${imageUrl.pathname}`), image);
 });
