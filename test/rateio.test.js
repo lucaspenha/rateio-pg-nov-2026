@@ -84,3 +84,13 @@ test('total previsto inclui as duas parcelas restantes apenas dos itens parcelad
     { n: 1, value: 10.01 }, { n: 22, value: 2.03 }, { n: 20, value: 7.15 }
   ]), 4327);
 });
+
+test('avatares fornecidos estão disponíveis e Antonieta usa avatar neutro', () => {
+  for (const group of groups) {
+    if (group.id === 'ant') {
+      assert.equal(group.avatar, null);
+    } else {
+      assert.ok(fs.existsSync(`assets/avatars/${group.avatar}`), group.name);
+    }
+  }
+});

@@ -17,7 +17,7 @@ Abra `http://localhost:8000`. O build gera os arquivos estáticos em `dist/`; n�
 
 ## Deploy na Vercel
 
-Importe o repositório na Vercel. O arquivo `vercel.json` configura o build e o diretório de saída. O site não possui autenticação: os nomes e valores publicados ficarão visíveis a qualquer pessoa com acesso à URL. Revise isso antes de publicar.
+Importe o repositório na Vercel. O arquivo `vercel.json` configura o build e o diretório de saída. O site não possui autenticação: as fotos, nomes e valores publicados ficarão visíveis a qualquer pessoa com acesso à URL. Revise as permissões e o consentimento antes de publicar.
 
 ## Alterações no rateio
 

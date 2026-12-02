@@ -83,6 +83,23 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .avatar {
+      display: inline-flex;
+      width: 2.5rem;
+      height: 2.5rem;
+      flex: none;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 35%;
+      background: var(--surface-2);
+      color: var(--sea);
+    }
+
+    .avatar-small {
+      width: 2rem;
+      height: 2rem;
+    }
+
     /* App Container Frame (Mobile-first App, Desktop Dashboard) */
     .app-shell {
       background-color: var(--bg);
@@ -724,7 +741,7 @@
       {
         id: 'lucGio',
         name: 'Lucas & Giovana',
-        emoji: '🌊',
+        avatar: 'lucas-giovana.jpg',
         quotasLabel: '2 cotas',
         detail: 'Lucas + Giovana',
         payerNote: 'Pagamentos via Nubank Giovana'
@@ -732,7 +749,7 @@
       {
         id: 'julEdu',
         name: 'Júlia & Eduardo',
-        emoji: '🐚',
+        avatar: 'julia-eduardo.jpg',
         quotasLabel: '2 cotas',
         detail: 'Júlia + Eduardo',
         payerNote: 'Pagamentos via Júlia'
@@ -740,7 +757,7 @@
       {
         id: 'monHel',
         name: 'Mônica & Helen',
-        emoji: '🌴',
+        avatar: 'monica-helen.jpg',
         quotasLabel: '2 cotas',
         detail: 'Mônica + Helen',
         payerNote: 'Pagamentos via Mônica'
@@ -748,7 +765,7 @@
       {
         id: 'rita',
         name: 'Rita',
-        emoji: '☀️',
+        avatar: 'rita.jpg',
         quotasLabel: '1 cota',
         detail: 'Cota individual',
         payerNote: 'Sem pagamento registrado no Mês 1'
@@ -756,7 +773,7 @@
       {
         id: 'anaJ',
         name: 'Ana Júlia',
-        emoji: '🍦',
+        avatar: 'ana-julia.jpg',
         quotasLabel: '1 cota',
         detail: 'Cota individual',
         payerNote: 'Sem pagamento registrado no Mês 1'
@@ -764,7 +781,7 @@
       {
         id: 'ant',
         name: 'Antonieta',
-        emoji: '⭐',
+        avatar: null,
         quotasLabel: '1 cota',
         detail: 'Cota individual',
         payerNote: 'Sem pagamento registrado no Mês 1'
@@ -772,7 +789,7 @@
       {
         id: 'ananda',
         name: 'Ananda',
-        emoji: '🦀',
+        avatar: 'ananda.jpg',
         quotasLabel: 'Cota variável',
         detail: 'Chegada dia 28 manhã',
         payerNote: 'Pagamentos via Ananda'
@@ -916,6 +933,17 @@
     // =========================================================================
     // 5. RESUMO / ACERTO & PARTICIPANTES
     // =========================================================================
+    function renderAvatar(group, small = false) {
+      const classes = `avatar${small ? ' avatar-small' : ''}`;
+      if (group.avatar) {
+        return `<img class="${classes}" src="assets/avatars/${group.avatar}" alt="" width="40" height="40">`;
+      }
+      return `<svg class="${classes}" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="15" r="6" fill="currentColor"></circle>
+        <path d="M9 33a11 11 0 0 1 22 0" fill="currentColor"></path>
+      </svg>`;
+    }
+
     function renderUserSelector() {
       const strip = document.getElementById('userSelectorStrip');
       strip.innerHTML = groups.map(g => {
@@ -929,7 +957,7 @@
                 : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--line)] hover:border-[var(--sea)]'
             }"
           >
-            <span>${g.emoji}</span>
+            ${renderAvatar(g, true)}
             <span>${g.name}</span>
           </button>
         `;
@@ -957,7 +985,7 @@
           <!-- Group Identity -->
           <div class="lg:col-span-4 flex flex-wrap items-start justify-between lg:justify-start gap-3">
             <div class="flex items-center gap-2">
-              <span class="text-xl md:text-3xl">${g.emoji}</span>
+              ${renderAvatar(g)}
               <div>
                 <div class="flex items-center gap-2">
                   <h3 class="font-display text-base md:text-2xl font-black leading-tight">${g.name}</h3>
@@ -1036,7 +1064,7 @@
             class="tap-scale cursor-pointer rounded-2xl border ${isHighlighted ? 'border-[#0f766e] ring-1 ring-[#0f766e]' : 'border-[var(--line)]'} bg-[var(--surface)] p-3 shadow-sm flex flex-wrap items-center justify-between gap-2"
           >
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="text-xl shrink-0">${g.emoji}</span>
+              ${renderAvatar(g)}
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <h4 class="font-extrabold text-sm">${g.name}</h4>
@@ -1078,7 +1106,7 @@
             >
               <td class="px-4 py-3.5 font-extrabold whitespace-nowrap">
                 <div class="flex items-center gap-2.5">
-                  <span class="text-lg">${g.emoji}</span>
+                  ${renderAvatar(g)}
                   <div>
                     <div>${g.name}</div>
                     <div class="text-[11px] font-semibold text-[var(--muted)]">${g.quotasLabel}</div>
@@ -1109,7 +1137,7 @@
         <article onclick="selectUserGroup('${g.id}'); scrollToSection('sec-meu-resumo');" class="tap-scale cursor-pointer rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm hover:border-[var(--sea)] transition flex flex-col justify-between">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <span class="text-2xl">${g.emoji}</span>
+              ${renderAvatar(g)}
               <span class="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--sea)] whitespace-nowrap">${g.quotasLabel}</span>
             </div>
             <h3 class="font-display mt-2.5 text-xl font-black">${g.name}</h3>
@@ -1494,7 +1522,7 @@
           <div class="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xl shrink-0">${g.emoji}</span>
+                ${renderAvatar(g)}
                 <div class="min-w-0">
                   <h3 class="font-extrabold text-sm text-[var(--ink)]">${g.name}</h3>
                   <span class="text-[10px] font-bold text-[var(--muted)] whitespace-nowrap">${g.quotasLabel}</span>
@@ -1537,7 +1565,7 @@
           return `
             <tr class="hover:bg-[var(--surface-2)]/40 transition">
               <td class="px-4 py-3.5 font-extrabold whitespace-nowrap">
-                <span class="mr-2">${g.emoji}</span>
+                <span class="inline-flex align-middle mr-2">${renderAvatar(g, true)}</span>
                 <span>${g.name}</span>
                 <span class="text-xs font-semibold text-[var(--muted)] ml-1">(${roleTag})</span>
               </td>
