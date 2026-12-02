@@ -77,3 +77,10 @@ test('maiores restos preservam centavos e não atribuem valores a isentos', () =
   assert.throws(() => Rateio.allocateExpense({ ...expense, quotas: 3 }, sampleGroups), /inválidos/);
   assert.throws(() => Rateio.calculateRateio(sampleGroups, [{ ...expense, payer: 'Desconhecido' }]), /Pagador desconhecido/);
 });
+
+test('total previsto inclui as duas parcelas restantes apenas dos itens parcelados', () => {
+  assert.equal(Rateio.calculateTripTotalCents(expenses), 401198);
+  assert.equal(Rateio.calculateTripTotalCents([
+    { n: 1, value: 10.01 }, { n: 22, value: 2.03 }, { n: 20, value: 7.15 }
+  ]), 4327);
+});

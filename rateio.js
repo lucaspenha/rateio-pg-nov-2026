@@ -2,6 +2,14 @@
   'use strict';
 
   const payerGroups = { Giovana: 'lucGio', Júlia: 'julEdu', Mônica: 'monHel', Ananda: 'ananda' };
+  const installmentItems = new Set([1, 22]);
+
+  function calculateTripTotalCents(expenses) {
+    return expenses.reduce((total, expense) => {
+      const cents = Math.round(expense.value * 100);
+      return total + cents * (installmentItems.has(expense.n) ? 3 : 1);
+    }, 0);
+  }
 
   function allocateExpense(expense, groups) {
     const cents = Math.round(expense.value * 100);
@@ -36,7 +44,7 @@
       expense.shares = allocateExpense(expense, groups);
       paid[payer] += cents;
       for (const group of groups) due[group.id] += expense.shares[group.id];
-      if (expense.n === 1 || expense.n === 22) {
+      if (installmentItems.has(expense.n)) {
         futurePaid[payer] += cents;
         for (const group of groups) futureDue[group.id] += expense.shares[group.id];
       }
@@ -57,7 +65,7 @@
     });
   }
 
-  const api = { allocateExpense, calculateRateio };
+  const api = { allocateExpense, calculateRateio, calculateTripTotalCents };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.Rateio = api;
 })(globalThis);

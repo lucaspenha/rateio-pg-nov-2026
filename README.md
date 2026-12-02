@@ -1,6 +1,6 @@
 # Rateio Praia Grande
 
-Site estático responsivo para consultar as despesas, cotas e parcelas da viagem. A [memória do rateio](./RateioViagemPraiaGrandeNov_26.md) registra os lançamentos e as regras; o fechamento é calculado em centavos por despesa, conforme o critério de arredondamento descrito nela.
+Site estático responsivo para consultar as despesas, cotas e parcelas da viagem. A [memória do rateio](./RateioViagemPraiaGrandeNov_26.md) registra os lançamentos e as regras; o fechamento é calculado em centavos por despesa, conforme o critério de arredondamento descrito nela. O total previsto da viagem soma as despesas do mês 1 às parcelas 2/3 e 3/3 dos itens 01 e 22; os valores futuros são estimativas.
 
 ## Desenvolvimento
 
