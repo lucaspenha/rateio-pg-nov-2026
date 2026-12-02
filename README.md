@@ -19,6 +19,10 @@ Abra `http://localhost:8000`. O build gera os arquivos estáticos em `dist/`; n�
 
 Importe o repositório na Vercel. O arquivo `vercel.json` configura o build e o diretório de saída. O site não possui autenticação: as fotos, nomes e valores publicados ficarão visíveis a qualquer pessoa com acesso à URL. Revise as permissões e o consentimento antes de publicar.
 
+A página solicita que mecanismos de busca não a indexem; na Vercel, o cabeçalho `X-Robots-Tag` estende essa orientação a todos os arquivos, inclusive imagens. Essa instrução não impede o acesso direto e depende de cada mecanismo respeitá-la.
+
+A imagem de compartilhamento está em `assets/og-preview.png`. No build da Vercel, sua URL absoluta é gerada a partir das variáveis de sistema `VERCEL_PROJECT_PRODUCTION_URL` ou `VERCEL_URL`; mantenha as variáveis de sistema disponíveis no projeto. Para a prévia aparecer no WhatsApp, a página e a imagem precisam estar acessíveis publicamente, sem proteção de deploy. O WhatsApp pode manter uma versão anterior em cache.
+
 ## Alterações no rateio
 
 Mantenha os lançamentos e cotas do `index.html` consistentes com a memória. Os testes verificam os dados, exceções, totais e fechamentos; atualize também os valores documentados sempre que houver mudança. Parcelas futuras pressupõem os mesmos valores, cotas e pagadora dos itens 01 e 22.

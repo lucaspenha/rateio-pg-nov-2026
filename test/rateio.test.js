@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
 const vm = require('node:vm');
 const Rateio = require('../rateio.js');
 
@@ -90,4 +91,37 @@ test('avatares fornecidos estão disponíveis para todos os grupos', () => {
   for (const group of groups) {
     assert.ok(fs.existsSync(`assets/avatars/${group.avatar}`), group.name);
   }
+});
+
+test('página e arquivos solicitam que mecanismos de busca não indexem o conteúdo', () => {
+  assert.match(html, /<meta name="robots" content="noindex">/);
+  const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
+  const rule = config.headers.find(header => header.source === '/:path*');
+  assert.ok(rule.headers.some(header => header.key === 'X-Robots-Tag' && header.value === 'noindex'));
+});
+
+test('build publica imagem Open Graph com URL absoluta e dimensões corretas', () => {
+  const image = fs.readFileSync('assets/og-preview.png');
+  assert.equal(image.readUInt32BE(16), 1200);
+  assert.equal(image.readUInt32BE(20), 630);
+  const env = {
+    ...process.env,
+    VERCEL: '1',
+    VERCEL_URL: 'preview.example.com',
+    VERCEL_PROJECT_PRODUCTION_URL: 'production.example.com'
+  };
+  for (const [vercelEnv, host] of [['production', 'production.example.com'], ['preview', 'preview.example.com']]) {
+    const result = spawnSync(process.execPath, ['scripts/build.mjs'], {
+      env: { ...env, VERCEL_ENV: vercelEnv }, encoding: 'utf8'
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const builtHtml = fs.readFileSync('dist/index.html', 'utf8');
+    assert.ok(builtHtml.includes(`<meta property="og:image" content="https://${host}/assets/og-preview.png">`));
+    assert.deepEqual(fs.readFileSync('dist/assets/og-preview.png'), image);
+  }
+  const result = spawnSync(process.execPath, ['scripts/build.mjs'], {
+    env: { ...env, VERCEL_URL: '', VERCEL_PROJECT_PRODUCTION_URL: '' }, encoding: 'utf8'
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /VERCEL_URL/);
 });
